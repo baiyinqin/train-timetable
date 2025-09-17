@@ -1,0 +1,18 @@
+# 列车时刻表爬虫项目Conda环境配置
+# 版本: 2.0.0
+# 更新时间: 2025-09-17
+# 使用方法: conda env create -f environment.yml
+
+name: train-timetable  # 环境名称
+channels:
+  - conda-forge        # 优先使用conda-forge频道
+  - defaults           # 备用默认频道
+dependencies:
+  - python=3.9         # Python版本
+  - pip                # pip包管理器
+  - pip:               # 通过pip安装的包
+    - playwright==1.40.0    # 浏览器自动化框架
+    - pandas==2.1.4         # 数据处理库
+    - openpyxl==3.1.2       # Excel文件操作库
+    - python-dotenv==1.0.0  # 环境变量管理
+    - loguru==0.7.2         # 日志记录库
