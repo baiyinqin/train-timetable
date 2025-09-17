@@ -27,14 +27,19 @@ sys.path.insert(0, str(project_root))
 
 # 导入核心模块
 from src.scrapers.train_timetable_scraper import TrainTimetableScraper  # 主爬虫类
-from src.utils.unified_config_manager import UnifiedConfigManager      # 配置管理器
-from interrupt_handler import setup_interrupt_handling, cleanup_interrupt_handling, check_interrupt  # 中断处理
+from src.utils.unified_config_manager import UnifiedConfigManager  # 配置管理器
+from interrupt_handler import (
+    setup_interrupt_handling,
+    cleanup_interrupt_handling,
+    check_interrupt,
+)  # 中断处理
 from loguru import logger  # 日志记录器
+
 
 async def main():
     """
     主程序入口函数
-    
+
     功能:
     1. 设置中断处理和进度跟踪
     2. 解析命令行参数
@@ -43,23 +48,26 @@ async def main():
     """
     # 设置中断处理，支持Ctrl+C优雅退出和断点续传
     interrupt_handler, progress_tracker = setup_interrupt_handling()
-    
+
     try:
         # 创建命令行参数解析器
-        parser = argparse.ArgumentParser(description='列车时刻表爬虫')
-        parser.add_argument('--demo', action='store_true', help='演示模式：爬取少量数据')
-        parser.add_argument('--station', type=str, help='指定车站名称')
-        parser.add_argument('--province', type=str, help='指定省份名称')
-        parser.add_argument('--list', action='store_true', help='仅获取车站列表')
-        parser.add_argument('--resume', action='store_true', help='从断点继续')
-        parser.add_argument('--help-detailed', action='store_true', help='显示详细帮助')
-        
+        parser = argparse.ArgumentParser(description="列车时刻表爬虫")
+        parser.add_argument(
+            "--demo", action="store_true", help="演示模式：爬取少量数据"
+        )
+        parser.add_argument("--station", type=str, help="指定车站名称")
+        parser.add_argument("--province", type=str, help="指定省份名称")
+        parser.add_argument("--list", action="store_true", help="仅获取车站列表")
+        parser.add_argument("--resume", action="store_true", help="从断点继续")
+        parser.add_argument("--help-detailed", action="store_true", help="显示详细帮助")
+
         # 解析命令行参数
         args = parser.parse_args()
-        
+
         # 处理详细帮助请求
         if args.help_detailed:
-            print("""
+            print(
+                """
 🚄 列车时刻表爬虫详细说明
 
 使用方法:
@@ -81,20 +89,23 @@ async def main():
   - 建议使用演示模式先测试
   - 大量数据爬取需要较长时间
   - 支持Ctrl+C中断和断点续传
-            """)
+            """
+            )
             return
-        
+
         # 加载统一配置文件
         config_manager = UnifiedConfigManager()
         config = config_manager.load_config()
-        
+
         # 检查配置文件是否加载成功
         if not config:
             logger.error("❌ 配置文件加载失败，请先运行: python simple_init.py")
             return
-        
+
         # 创建爬虫实例，禁用JSON保存和实时Excel写入（使用自定义实时保存）
-        async with TrainTimetableScraper(save_json=False, enable_realtime_excel=False) as scraper:
+        async with TrainTimetableScraper(
+            save_json=False, enable_realtime_excel=False
+        ) as scraper:
             # 根据命令行参数执行相应的爬取任务
             if args.list:
                 # 仅获取车站列表，不进行实际爬取
@@ -111,7 +122,7 @@ async def main():
             else:
                 # 默认模式：爬取所有启用的省份和车站，支持断点续传
                 await scraper.scrape_all_enabled_provinces(progress_tracker)
-            
+
     except KeyboardInterrupt:
         # 处理用户中断（Ctrl+C）
         logger.warning("⚠️ 程序被用户中断")
@@ -122,6 +133,7 @@ async def main():
     finally:
         # 清理中断处理资源
         cleanup_interrupt_handling()
+
 
 # 程序入口点
 if __name__ == "__main__":
